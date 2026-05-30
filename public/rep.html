@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rate staff support — Normal Survival</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    body.rep-page { min-height: 100vh; background: var(--bg, #0a0606); color: var(--text, #f5ebe8); font-family: Outfit, system-ui, sans-serif; }
+    .rep-shell { max-width: 520px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .rep-panel { border: 1px solid var(--border, #3a2828); border-radius: 12px; background: var(--surface, #120a0a); padding: 1.5rem; }
+    .rep-stars { display: flex; gap: 8px; margin: 1rem 0; }
+    .rep-stars button {
+      background: transparent; border: 1px solid var(--border); color: var(--muted);
+      width: 44px; height: 44px; border-radius: 8px; cursor: pointer; font-size: 1.4rem;
+    }
+    .rep-stars button.active, .rep-stars button:hover { border-color: #c9a227; color: #f0d878; }
+    .rep-stars button:disabled { opacity: 0.5; cursor: default; }
+    textarea { width: 100%; min-height: 90px; margin-top: 0.5rem; }
+    .rep-meta { color: var(--muted, #a08078); font-size: 0.9rem; margin-bottom: 1rem; }
+    .rep-success { color: var(--success, #6b9e7a); }
+    .rep-error { color: var(--danger, #e07070); }
+  </style>
+</head>
+<body class="rep-page">
+  <div class="rep-shell">
+    <h1 style="margin:0 0 0.5rem;font-size:1.4rem">Rate your support</h1>
+    <p class="rep-meta" id="rep-intro">Loading…</p>
+    <div class="rep-panel" id="rep-panel">Loading…</div>
+    <p class="rep-meta" style="margin-top:1.5rem;text-align:center">One rating per ticket · Link cannot be reused</p>
+  </div>
+  <script>
+    const token = location.pathname.split('/').filter(Boolean).pop() || '';
+    let selectedRating = 0;
+
+    async function apiBase() {
+      const r = await fetch('/runtime-config.json');
+      const c = await r.json();
+      return c.apiUrl || '';
+    }
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+    function renderStars(disabled) {
+      return [1, 2, 3, 4, 5]
+        .map(
+          (n) =>
+            `<button type="button" data-star="${n}" class="${selectedRating >= n ? 'active' : ''}" ${disabled ? 'disabled' : ''}">★</button>`
+        )
+        .join('');
+    }
+    function bindStars() {
+      document.querySelectorAll('[data-star]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedRating = Number(btn.dataset.star);
+          document.getElementById('rep-stars').innerHTML = renderStars(false);
+          bindStars();
+        });
+      });
+    }
+    async function load() {
+      const intro = document.getElementById('rep-intro');
+      const panel = document.getElementById('rep-panel');
+      try {
+        const base = await apiBase();
+        const res = await fetch(`${base}/api/public/rep/referral/${token}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Link unavailable');
+        const r = data.referral;
+        intro.innerHTML = `Ticket <strong>${esc(r.ticketNumber)}</strong> · Staff <strong>${esc(r.staffUsername)}</strong>`;
+        if (r.alreadyUsed && data.entry) {
+          panel.innerHTML = `<p class="rep-success">Thank you — you already rated this ticket (${data.entry.rating}★).</p>
+            ${data.entry.comment ? `<p style="margin-top:0.75rem">Your comment: “${esc(data.entry.comment)}”</p>` : ''}
+            <p style="margin-top:1rem"><a href="${esc(data.staffProfileUrl)}">View ${esc(r.staffUsername)}’s reputation</a></p>`;
+          return;
+        }
+        panel.innerHTML = `
+          <p>How was your experience with <strong>${esc(r.staffUsername)}</strong>?</p>
+          <div class="rep-stars" id="rep-stars">${renderStars(false)}</div>
+          <label>Comment <span style="color:var(--muted)">(optional)</span>
+            <textarea id="rep-comment" maxlength="500" placeholder="What went well or what could improve?"></textarea>
+          </label>
+          <button type="button" class="btn btn-primary" id="rep-submit" style="margin-top:1rem">Submit rating</button>
+          <p id="rep-msg" style="margin-top:0.75rem"></p>`;
+        bindStars();
+        document.getElementById('rep-submit').addEventListener('click', async () => {
+          const msg = document.getElementById('rep-msg');
+          if (!selectedRating) {
+            msg.innerHTML = '<span class="rep-error">Pick a star rating first.</span>';
+            return;
+          }
+          msg.innerHTML = 'Submitting…';
+          document.getElementById('rep-submit').disabled = true;
+          try {
+            const post = await fetch(`${base}/api/public/rep/referral/${token}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                rating: selectedRating,
+                comment: document.getElementById('rep-comment').value.trim(),
+              }),
+            });
+            const out = await post.json();
+            if (!post.ok) throw new Error(out.error || 'Submit failed');
+            panel.innerHTML = `<p class="rep-success">Thank you! Your ${out.entry.rating}★ rating was recorded.</p>
+              <p style="margin-top:1rem"><a href="${esc(out.staffProfileUrl)}">View ${esc(r.staffUsername)}’s reputation page</a></p>`;
+          } catch (e) {
+            msg.innerHTML = `<span class="rep-error">${esc(e.message)}</span>`;
+            document.getElementById('rep-submit').disabled = false;
+          }
+        });
+      } catch (e) {
+        intro.textContent = '';
+        panel.innerHTML = `<p class="rep-error">${esc(e.message)}</p>`;
+      }
+    }
+    load();
+  </script>
+</body>
+</html>

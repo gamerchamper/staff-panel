@@ -1,0 +1,105 @@
+name: StaffBridge
+version: '1.0.9'
+main: net.staffbridge.bukkit.StaffBridgePlugin
+api-version: '1.21'
+description: Connects the Minecraft server to the Normal Staff Panel.
+authors: [ Normal ]
+softdepend: [ LuckPerms ]
+
+commands:
+  staffbridge:
+    description: StaffBridge admin
+    permission: staffbridge.admin
+    aliases: [ sb ]
+  sbban:
+    description: Permanently ban a player (StaffBridge)
+    usage: /<command> <player> [reason]
+    permission: staffbridge.punish.ban
+  sbtempban:
+    description: Temporarily ban a player (StaffBridge)
+    usage: /<command> <player> <duration> [reason]
+    permission: staffbridge.punish.tempban
+  sbunban:
+    description: Unban a player (StaffBridge)
+    usage: /<command> <player>
+    permission: staffbridge.punish.unban
+  sbmute:
+    description: Mute a player (StaffBridge)
+    usage: /<command> <player> <duration> [reason]
+    permission: staffbridge.punish.mute
+  sbunmute:
+    description: Unmute a player (StaffBridge)
+    usage: /<command> <player>
+    permission: staffbridge.punish.unmute
+  sbkick:
+    description: Kick a player (StaffBridge)
+    usage: /<command> <player> [reason]
+    permission: staffbridge.punish.kick
+  sbwarn:
+    description: Warn a player (StaffBridge)
+    usage: /<command> <player> [reason]
+    permission: staffbridge.punish.warn
+  sbipban:
+    description: IP-ban a player or address (StaffBridge)
+    usage: /<command> <player|ip> [duration] [reason]
+    permission: staffbridge.punish.ipban
+  sbipunban:
+    description: Remove an IP ban (StaffBridge)
+    usage: /<command> <ip>
+    permission: staffbridge.punish.ipunban
+  sblink:
+    description: Link your Minecraft account to your staff panel account
+    usage: /<command> <code>
+    permission: staffbridge.link
+
+permissions:
+  staffbridge.admin:
+    description: StaffBridge reload and status
+    default: op
+  staffbridge.notify:
+    description: Receive in-game alerts when staff issue punishments
+    default: false
+  staffbridge.punish.ban:
+    description: Use /sbban
+    default: false
+  staffbridge.punish.tempban:
+    description: Use /sbtempban
+    default: false
+  staffbridge.punish.unban:
+    description: Use /sbunban
+    default: false
+  staffbridge.punish.mute:
+    description: Use /sbmute
+    default: false
+  staffbridge.punish.unmute:
+    description: Use /sbunmute
+    default: false
+  staffbridge.punish.kick:
+    description: Use /sbkick
+    default: false
+  staffbridge.punish.warn:
+    description: Use /sbwarn
+    default: false
+  staffbridge.punish.ipban:
+    description: Use /sbipban
+    default: false
+  staffbridge.punish.ipunban:
+    description: Use /sbipunban
+    default: false
+  staffbridge.punish.*:
+    description: All StaffBridge punishment commands
+    default: false
+    children:
+      staffbridge.notify: true
+      staffbridge.punish.ban: true
+      staffbridge.punish.tempban: true
+      staffbridge.punish.unban: true
+      staffbridge.punish.mute: true
+      staffbridge.punish.unmute: true
+      staffbridge.punish.kick: true
+      staffbridge.punish.warn: true
+      staffbridge.punish.ipban: true
+      staffbridge.punish.ipunban: true
+  staffbridge.link:
+    description: Link Minecraft account to staff panel (/sblink)
+    default: true

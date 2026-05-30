@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Normal Survival — Punishment records</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    body.records-page {
+      min-height: 100vh;
+      background: var(--bg, #0a0606);
+      color: var(--text, #f5ebe8);
+      font-family: var(--font, 'Outfit', system-ui, sans-serif);
+    }
+    .records-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    .records-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 2rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border, #3a2828);
+    }
+    .records-brand img {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+    }
+    .records-brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+    .records-brand p {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted, #a08078);
+    }
+    .records-panel {
+      border: 1px solid var(--border, #3a2828);
+      border-radius: var(--radius, 12px);
+      background: var(--surface, #120a0a);
+      overflow: hidden;
+    }
+    .records-panel-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      font-weight: 600;
+      background: var(--surface2, #1a1010);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .records-panel-body { padding: 18px; }
+    .records-search {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 1.25rem;
+      align-items: center;
+    }
+    .records-search input,
+    .records-search select {
+      flex: 1;
+      min-width: 140px;
+    }
+    .records-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    .records-table th,
+    .records-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border, #3a2828);
+    }
+    .records-table th {
+      color: var(--muted, #a08078);
+      font-weight: 600;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .records-empty { color: var(--muted); padding: 2rem 0; text-align: center; }
+    .records-footer {
+      margin-top: 1.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .records-footer .material-icons-round {
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="records-page">
+  <div class="records-shell">
+    <header class="records-brand">
+      <img src="/assets/logo.png" alt="Normal Survival" />
+      <div>
+        <h1>Punishment records</h1>
+        <p id="records-sub">Public moderation history for Normal Survival</p>
+      </div>
+    </header>
+    <div class="records-panel">
+      <div class="records-panel-head">
+        <span class="material-icons-round">gavel</span>
+        Search records
+      </div>
+      <div class="records-panel-body">
+        <div class="records-search">
+          <input type="text" id="records-player" placeholder="Player name or UUID" />
+          <select id="records-type">
+            <option value="">All types</option>
+            <option value="mute">Mute</option>
+            <option value="ban">Ban</option>
+            <option value="tempban">Temp ban</option>
+            <option value="kick">Kick</option>
+            <option value="warn">Warn</option>
+            <option value="ipban">IP ban</option>
+            <option value="unmute">Unmute</option>
+            <option value="unban">Unban</option>
+            <option value="ipunban">IP unban</option>
+          </select>
+          <label class="toggle-row"><input type="checkbox" id="records-active" /> Active only</label>
+          <button type="button" class="btn btn-primary" id="records-search-btn">Search</button>
+        </div>
+        <div id="records-out"><div class="panel-loading" role="status" aria-live="polite" aria-busy="true"><div class="panel-loading-inner"><img class="panel-loading-logo" src="/assets/logo.png" alt="Normal Survival" /><div class="panel-loading-spinner" aria-hidden="true"></div><p class="panel-loading-label">Loading records</p></div></div></div>
+      </div>
+    </div>
+    <p class="records-footer">
+      <span class="material-icons-round">verified_user</span>
+      Official moderation log · Normal Survival Network
+    </p>
+  </div>
+  <script>
+    async function apiBase() {
+      const r = await fetch('/runtime-config.json');
+      const c = await r.json();
+      return c.apiUrl || '';
+    }
+    function fmt(ts) {
+      return new Date(ts).toLocaleString();
+    }
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+    function typeClass(t) {
+      const x = String(t || '').toLowerCase();
+      if (x.includes('ban')) return 'punish-type-ban';
+      if (x.includes('mute')) return 'punish-type-mute';
+      if (x.includes('kick')) return 'punish-type-kick';
+      if (x.includes('warn')) return 'punish-type-warn';
+      return 'punish-type-other';
+    }
+    async function loadRecords() {
+      const out = document.getElementById('records-out');
+      out.innerHTML = '<div class="panel-loading" role="status" aria-busy="true"><div class="panel-loading-inner"><img class="panel-loading-logo" src="/assets/logo.png" alt="" /><div class="panel-loading-spinner" aria-hidden="true"></div><p class="panel-loading-label">Loading records</p></div></div>';
+      try {
+        const base = await apiBase();
+        const player = document.getElementById('records-player').value.trim();
+        const type = document.getElementById('records-type').value;
+        const active = document.getElementById('records-active').checked;
+        let url = `${base}/api/public/punishments?limit=100`;
+        if (player) url = `${base}/api/public/punishments/player/${encodeURIComponent(player)}?limit=100`;
+        if (type) url += (url.includes('?') ? '&' : '?') + `type=${encodeURIComponent(type)}`;
+        if (active) url += (url.includes('?') ? '&' : '?') + 'active=1';
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || res.statusText);
+        if (!data.records?.length) {
+          out.innerHTML = '<p class="records-empty">No records found.</p>';
+          return;
+        }
+        out.innerHTML = `<table class="records-table"><thead><tr>
+          <th>Player</th><th>Type</th><th>Reason</th><th>Staff</th><th>When</th><th>Status</th>
+        </tr></thead><tbody>${data.records.map((r) => `<tr>
+          <td><strong>${esc(r.playerName || '—')}</strong>${r.ip ? `<br><span class="muted">${esc(r.ip)}</span>` : ''}</td>
+          <td><span class="punish-type-badge ${typeClass(r.type)}">${esc(String(r.type).toUpperCase())}</span></td>
+          <td>${esc(r.reason || '—')}</td>
+          <td>${esc(r.staff || '—')}</td>
+          <td>${esc(fmt(r.createdAt))}${r.expiresAt ? `<br><span class="muted">until ${esc(fmt(r.expiresAt))}</span>` : ''}</td>
+          <td>${r.active ? '<span class="tag online">Active</span>' : '<span class="tag">Inactive</span>'}</td>
+        </tr>`).join('')}</tbody></table>
+        <p class="muted" style="margin-top:12px">${data.total} record(s)</p>`;
+      } catch (e) {
+        out.innerHTML = `<p class="error">${esc(e.message)}</p>`;
+      }
+    }
+    document.getElementById('records-search-btn').addEventListener('click', loadRecords);
+    document.getElementById('records-player').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') loadRecords();
+    });
+    loadRecords();
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Staff accounts — one per line: username:password:role
+# Roles: helper | moderator | admin
+# Passwords are hashed on first login bootstrap. Change passwords after first deploy.
+#
+# helper  — view chat/inventory, mute only
+# moderator — helper + ban, kick, warn
+# admin — full access including Discord link management
+#
+admin:changeme:admin
+moderator:changeme:moderator
+helper:changeme:helper

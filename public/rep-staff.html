@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff reputation — Normal Survival</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    body.rep-staff-page { min-height: 100vh; background: var(--bg, #0a0606); color: var(--text, #f5ebe8); font-family: Outfit, system-ui, sans-serif; }
+    .rep-shell { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .rep-review { border: 1px solid var(--border, #3a2828); border-radius: 10px; padding: 1rem; margin-bottom: 0.75rem; background: var(--surface, #120a0a); }
+    .rep-review-meta { color: var(--muted, #a08078); font-size: 0.85rem; margin-top: 0.35rem; }
+    .rep-score { font-size: 2rem; font-weight: 700; color: #f0d878; }
+  </style>
+</head>
+<body class="rep-staff-page">
+  <div class="rep-shell">
+    <h1 id="rep-title" style="margin:0">Staff reputation</h1>
+    <p class="rep-review-meta" id="rep-summary">Loading…</p>
+    <div id="rep-reviews" style="margin-top:1.5rem">Loading…</div>
+  </div>
+  <script>
+    const username = decodeURIComponent((location.pathname.split('/').pop() || '').trim());
+    async function apiBase() {
+      const r = await fetch('/runtime-config.json');
+      return (await r.json()).apiUrl || '';
+    }
+    function esc(s) {
+      const d = document.createElement('div');
+      d.textContent = s;
+      return d.innerHTML;
+    }
+    function fmt(ts) {
+      return new Date(ts).toLocaleString();
+    }
+    async function load() {
+      const title = document.getElementById('rep-title');
+      const summary = document.getElementById('rep-summary');
+      const list = document.getElementById('rep-reviews');
+      try {
+        const base = await apiBase();
+        const res = await fetch(`${base}/api/public/rep/staff/${encodeURIComponent(username)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Not found');
+        title.textContent = data.staff.username;
+        const s = data.summary;
+        summary.innerHTML =
+          s.reviewCount > 0
+            ? `<span class="rep-score">${s.averageRating}★</span> average · ${s.reviewCount} verified ticket review${s.reviewCount === 1 ? '' : 's'}`
+            : 'No verified ticket reviews yet.';
+        if (!data.entries.length) {
+          list.innerHTML = '<p style="color:var(--muted)">Reviews appear here after players rate staff through closed ticket links.</p>';
+          return;
+        }
+        list.innerHTML = data.entries
+          .map(
+            (e) => `<div class="rep-review">
+              <div><strong>${e.rating}★</strong> · Ticket ${esc(e.ticketNumber)}</div>
+              ${e.comment ? `<p style="margin:0.5rem 0 0">${esc(e.comment)}</p>` : ''}
+              <div class="rep-review-meta">${esc(e.authorName)} · ${fmt(e.createdAt)}</div>
+            </div>`
+          )
+          .join('');
+      } catch (e) {
+        summary.textContent = '';
+        list.innerHTML = `<p style="color:#e07070">${esc(e.message)}</p>`;
+      }
+    }
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# WebSocket URL of the staff panel (must match config.json bridgeToken)
+panel-url: "ws://127.0.0.1:22000/mc-bridge"
+bridge-token: "CHANGE_ME_BRIDGE_TOKEN_MATCH_PANEL"
+
+# Unique id for this server in the panel (used for multi-server / Velocity networks)
+server-id: "survival"
+server-name: "Survival"
+
+reconnect-seconds: 5
+
+# Ban/kick/warn screens shown to players (§ color codes supported)
+messages:
+  network-name: "Normal Survival"
+  discord-invite: "https://discord.gg/your-invite"
+  appeal-message: "Think this was a mistake? Join our Discord and open a support ticket to appeal."
+  scope-label: "this server"
+
+# When behind Velocity/Bungee: kicks/bans redirect to limbo instead of leaving the network.
+# Banned logins use limbo too (shows full ban screen, then limbo) — avoids proxy "unable to connect".
+# If limbo is off, login bans use a short proxy-safe deny message instead of the full screen.
+# Requires spigot.yml settings.bungeecord: true and the limbo server in velocity.toml.
+limbo:
+  enabled: true
+  server: "limbo"
+  show-reason-in-chat: true
+  message-delay-ticks: 40
+  redirect-banned-logins: true
+
+# Safety net: periodically remove online players who have an active ban/tempban/ipban.
+ban-enforcement:
+  enabled: true
+  interval-seconds: 15

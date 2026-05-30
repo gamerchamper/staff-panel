@@ -1,0 +1,36 @@
+{
+  "apiPort": 3847,
+  "panelPort": 3848,
+  "apiPublicUrl": "http://localhost:3847",
+  "panelPublicUrl": "http://localhost:3848",
+  "trustProxy": true,
+  "cors": {
+    "allowedOrigins": [],
+    "allowedHostnames": ["panel.example.com", "apipanel.example.com"]
+  },
+  "sessionSecret": "CHANGE_ME_TO_A_LONG_RANDOM_STRING",
+  "bridgeToken": "CHANGE_ME_BRIDGE_TOKEN_MATCH_PLUGIN",
+  "discord": {
+    "enabled": true,
+    "token": "YOUR_DISCORD_BOT_TOKEN",
+    "clientId": "YOUR_DISCORD_APPLICATION_CLIENT_ID",
+    "clientSecret": "YOUR_DISCORD_APPLICATION_CLIENT_SECRET",
+    "guildId": "YOUR_DISCORD_SERVER_ID",
+    "oauthRedirectUri": ""
+  },
+  "minecraft": {
+    "serverName": "Normal Test Server"
+  },
+  "staffUsersFile": "staff-users.txt",
+  "dataDir": "data",
+  "ollama": {
+    "baseUrl": "http://127.0.0.1:11434",
+    "model": "phi3:mini",
+    "autoSetup": false,
+    "requestTimeoutMs": 15000,
+    "chatTimeoutMs": 300000,
+    "numCtx": 2048,
+    "numPredict": 512,
+    "maxContextChars": 32000
+  }
+}

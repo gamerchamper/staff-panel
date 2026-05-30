@@ -1,0 +1,31 @@
+{
+  "name": "normal-staff-panel",
+  "version": "2.1.0",
+  "description": "Staff moderation panel with web UI, Discord bot, and Minecraft bridge",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "setup": "node scripts/setup-staff.js",
+    "postinstall": "node -e \"console.log('Dependencies ready (sql.js — no native rebuild needed)')\""
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.7",
+    "discord.js": "^14.16.3",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.1.1",
+    "otplib": "^12.0.1",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4",
+    "sql.js": "^1.12.0",
+    "uuid": "^11.0.3",
+    "ws": "^8.18.0"
+  }
+}
